@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balaji Enterprises Attendance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#14213d;font:16px/1.5 system-ui,sans-serif}
+header{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+main{max-width:640px;margin:auto;padding:12px}
+section,article{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+input,select,button{font:inherit;width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:inherit}
+button{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#2563eb}
+.row{display:flex;gap:8px}
+label.c{display:block}.c input{width:auto;margin-right:8px}
+video,.shot{width:100%;border-radius:10px;background:#0f172a}
+article img{width:110px;border-radius:8px;float:right;margin-left:8px}
+[hidden]{display:none!important}
+#msg{position:sticky;top:0;background:#fef3c7;padding:10px;text-align:center}
+@media print{header,#msg,.np{display:none!important}body{background:#fff}article{break-inside:avoid;border:1px solid #999}}
+</style>
+</head>
+<body>
+<header><b>Balaji Enterprises</b><button id="out" style="width:auto" hidden>Logout</button></header>
+<div id="msg" hidden></div>
+<main>
+<section id="login">
+  <div class="row"><button id="mE">Employee Login</button><button id="mA" class="alt">Admin Login</button></div>
+  <input id="user" placeholder="Employee ID (BE-101)" autocapitalize="off">
+  <input id="pass" type="password" placeholder="PIN / Password">
+  <button id="in">Login</button>
+  <div id="adm" hidden><button id="reg" class="alt">Naya admin account banayein</button><button id="forgot" class="alt">Password bhool gaye?</button></div>
+</section>
+
+<div id="emp" hidden>
+<section>
+  <h2 id="hello"></h2>
+  <p id="clock"></p>
+  <select id="type"><option>Check-In</option><option>Check-Out</option></select>
+  <select id="shift"><option>Morning (9:00 AM - 6:00 PM)</option><option>General (10:00 AM - 7:00 PM)</option><option>Evening (2:00 PM - 10:00 PM)</option><option>Field Duty</option></select>
+  <label class="c"><input type="checkbox" class="chk" value="Helmet">Helmet / Safety Gear</label>
+  <label class="c"><input type="checkbox" class="chk" value="Uniform">Uniform / ID Card</label>
+  <label class="c"><input type="checkbox" class="chk" value="Ready">Ready for Shift</label>
+</section>
+<section>
+  <button id="cam" class="alt">Camera aur location chalu karein</button>
+  <video id="video" autoplay playsinline muted hidden></video>
+  <button id="snap" hidden>Photo lein</button>
+  <img id="preview" class="shot" alt="Aapki selfie" hidden>
+  <p id="gps">Location abhi nahi li gayi.</p>
+  <input id="remarks" placeholder="Site name / Remarks (optional)" maxlength="100">
+  <button id="submit">Attendance submit karein</button>
+</section>
+</div>
+
+<div id="admin" hidden>
+<section class="np">
+  <div class="row"><button id="tabA">Attendance</button><button id="tabE" class="alt">Employees</button><button id="tabP" class="alt">Password</button><button id="tabM" class="alt" hidden>Admins</button></div>
+</section>
+<div id="pA">
+  <section class="np">
+    <label>Kab se<input type="date" id="from"></label>
+    <label>Kab tak<input type="date" id="to"></label>
+    <select id="status"><option value="">All Statuses</option><option>Pending</option><option>Approved</option><option>Flagged</option><option>Rejected</option></select>
+    <button id="load">Dikhayein</button>
+    <button id="pdf" class="alt">PDF download</button>
+  </section>
+  <h3 id="count"></h3>
+  <div id="feed"></div>
+</div>
+<div id="pE" hidden>
+  <section>
+    <input id="ename" placeholder="Full name">
+    <input id="eid" placeholder="ID (BE-101)">
+    <select id="erole"><option>Data Entry</option><option>Store Keeper</option><option>Field Staff</option><option>Office Staff</option><option>Supervisor</option><option>Driver / Delivery</option></select>
+    <input id="epin" placeholder="PIN (kam se kam 6 ank)" inputmode="numeric">
+    <button id="add">Employee jodein</button>
+  </section>
+  <div id="list"></div>
+</div>
+<div id="pM" hidden></div>
+<section id="pP" hidden>
+  <input id="old" type="password" placeholder="Purana password">
+  <input id="new" type="password" placeholder="Naya password (kam se kam 6)">
+  <button id="change">Password badlein</button>
+</section>
+</div>
+</main>
+
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const {initializeApp}=await import(V+'app.js');
+const A=await import(V+'auth.js');
+const F=await import(V+'firestore.js');
+
+const config={apiKey:"AIzaSyA_C4zB7HotZHycgAb4nvuORm770fDhd20",authDomain:"balaji-attendance.firebaseapp.com",projectId:"balaji-attendance",storageBucket:"balaji-attendance.firebasestorage.app",messagingSenderId:"499712530990",appId:"1:499712530990:web:ef2ef1d2c572ddb9521dbf"};
+const app=initializeApp(config), auth=A.getAuth(app), db=F.getFirestore(app);
+const auth2=A.initializeAuth(initializeApp(config,'second'),{persistence:A.inMemoryPersistence});
+const DOMAIN='@balaji-attendance.app';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=d=>d.toLocaleDateString('en-CA');
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,5000)};
+const run=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say('Nahi hua: '+(e.code||e.message))}b.disabled=false};
+let me,pos,photo,stream,rows=[];
+
+let asAdmin=false;
+const mode=a=>{asAdmin=a;$('adm').hidden=!a;$('mA').className=a?'':'alt';$('mE').className=a?'alt':'';$('user').placeholder=a?'Admin Gmail':'Employee ID (BE-101)'};
+$('mE').onclick=()=>mode(false);$('mA').onclick=()=>mode(true);
+run('in',async()=>{const u=$('user').value.trim();if(asAdmin!==u.includes('@'))return say(asAdmin?'Admin Gmail likhein':'Employee ID likhein');await A.signInWithEmailAndPassword(auth,asAdmin?u:u.toLowerCase()+DOMAIN,$('pass').value)});
+run('reg',async()=>{const u=$('user').value.trim();if(!u.includes('@')||$('pass').value.length<6)return say('Apna Gmail aur 6+ ka naya password likhein, phir yeh button dabayein');await A.createUserWithEmailAndPassword(auth,u,$('pass').value)});
+async function adminStart(u){
+  let owner=true;
+  try{await F.getDocs(F.collection(db,'admins'))}catch(e){owner=false}
+  if(!owner){
+    const ref=F.doc(db,'admins',u.uid),s=await F.getDoc(ref);
+    if(!s.exists())await F.setDoc(ref,{email:u.email,approved:false});
+    if(!s.data()?.approved)return say('Request bhej di hai. Owner ke approve karne ke baad dobara kholein.');
+  }
+  $('admin').hidden=false;$('tabM').hidden=!owner;$('from').value=$('to').value=day(new Date());await loadFeed();
+}
+async function loadAdmins(){
+  const s=await F.getDocs(F.collection(db,'admins'));
+  $('pM').innerHTML=s.docs.map(d=>{const a=d.data();return `<article><b>${esc(a.email)}</b><button class="alt" data-u="${d.id}" data-a="${a.approved?0:1}">${a.approved?'Admin se hatayein':'Approve karein'}</button></article>`}).join('')||'<p>Koi request nahi.</p>';
+}
+$('pM').onclick=async e=>{const {u,a}=e.target.dataset;if(!u)return;try{await F.updateDoc(F.doc(db,'admins',u),{approved:a==='1'});await loadAdmins()}catch(x){say(x.code)}};
+run('forgot',async()=>{const u=$('user').value.trim();if(!u.includes('@'))return say('Pehle admin Gmail likhein');await A.sendPasswordResetEmail(auth,u);say('Gmail check karein (spam bhi)')});
+run('out',async()=>{await A.signOut(auth);location.reload()});
+
+A.onAuthStateChanged(auth,async u=>{
+  $('login').hidden=!!u;$('out').hidden=!u;
+  if(!u)return;
+  if(!u.email.endsWith(DOMAIN)){adminStart(u).catch(e=>say('Admin access nahi mila: '+e.code));return}
+  const s=await F.getDoc(F.doc(db,'employees',u.uid));
+  if(!s.exists()||!s.data().active){say('Account band hai. Admin se baat karein.');return}
+  me={uid:u.uid,...s.data()};
+  $('emp').hidden=false;$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`;
+});
+setInterval(()=>$('clock').textContent=new Date().toLocaleString('en-IN'),1000);
+
+run('cam',async()=>{
+  pos=photo=null;$('preview').hidden=true;$('gps').textContent='Location le rahe hain...';
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+  $('video').srcObject=stream;$('video').hidden=$('snap').hidden=false;
+  navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};$('gps').textContent=`Location mil gayi (±${pos.acc} m)`},()=>$('gps').textContent='Location allow karein aur GPS on karein.',{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+});
+run('snap',async()=>{
+  const v=$('video');if(!pos)return say('Location aane tak rukein');if(!v.videoWidth)return say('Camera load ho raha hai');
+  const c=document.createElement('canvas');c.width=480;c.height=480*v.videoHeight/v.videoWidth;
+  const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+  g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-46,480,46);g.fillStyle='#fff';g.font='15px sans-serif';
+  g.fillText(new Date().toLocaleString('en-IN'),8,c.height-27);g.fillText(`GPS ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`,8,c.height-8);
+  photo=c.toDataURL('image/jpeg',.6);$('preview').src=photo;$('preview').hidden=false;
+  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=true;
+});
+run('submit',async()=>{
+  if(!photo||!pos)return say('Pehle photo aur location lein');
+  if(Date.now()-pos.t>300000)return say('Photo purani ho gayi, dobara lein');
+  const type=$('type').value;
+  try{await F.setDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${type}`),{uid:me.uid,empId:me.empId,name:me.name,role:me.role,type,shift:$('shift').value,checks:[...document.querySelectorAll('.chk:checked')].map(x=>x.value).join(', '),lat:pos.lat,lng:pos.lng,acc:pos.acc,photo,remarks:$('remarks').value,status:'Pending',at:F.serverTimestamp()})}
+  catch(e){if(e.code==='permission-denied')return say(`Aaj ka ${type} pehle se laga hai, ya permission nahi hai`);throw e}
+  say(type+' submit ho gaya');photo=null;$('preview').hidden=true;
+});
+
+async function loadFeed(){
+  const q=F.query(F.collection(db,'attendance'),F.where('at','>=',new Date($('from').value+'T00:00:00')),F.where('at','<=',new Date($('to').value+'T23:59:59.999')),F.orderBy('at','desc'));
+  rows=(await F.getDocs(q)).docs.map(d=>({id:d.id,...d.data()}));show();
+}
+function show(){
+  const list=rows.filter(r=>!$('status').value||r.status===$('status').value);
+  $('count').textContent=`${$('from').value} se ${$('to').value}: ${list.length} record`;
+  $('feed').innerHTML=list.map(r=>`<article><img src="${esc(r.photo)}" alt="selfie"><b>${esc(r.name)}</b> (${esc(r.empId)})<br>${esc(r.type)}: ${r.at.toDate().toLocaleString('en-IN')}<br>${esc(r.shift)}<br>Safety: ${esc(r.checks)||'kuch nahi'}<br>${esc(r.remarks)}<br><a target="_blank" href="https://maps.google.com/?q=${Number(r.lat)},${Number(r.lng)}">Location dekhein</a> (±${Number(r.acc)} m)<br>Status: <b>${esc(r.status)}</b><div class="row np">${['Approved','Flagged','Rejected'].map(s=>`<button class="alt" data-id="${esc(r.id)}" data-s="${s}">${s}</button>`).join('')}</div></article>`).join('')||'<p>Koi record nahi mila.</p>';
+}
+$('feed').onclick=async e=>{const {id,s}=e.target.dataset;if(!id)return;try{await F.updateDoc(F.doc(db,'attendance',id),{status:s});rows.find(r=>r.id===id).status=s;show()}catch(x){say(x.code)}};
+run('load',loadFeed);$('status').onchange=show;$('pdf').onclick=()=>window.print();
+
+async function loadEmp(){
+  const s=await F.getDocs(F.collection(db,'employees'));
+  $('list').innerHTML=s.docs.map(d=>{const e=d.data();return `<article><b>${esc(e.name)}</b> (${esc(e.empId)}), ${esc(e.role)}<button class="alt" data-u="${d.id}" data-a="${e.active?0:1}">${e.active?'Remove':'Wapas jodein'}</button></article>`}).join('');
+}
+$('list').onclick=async e=>{const {u,a}=e.target.dataset;if(!u)return;try{await F.updateDoc(F.doc(db,'employees',u),{active:a==='1'});await loadEmp()}catch(x){say(x.code)}};
+run('add',async()=>{
+  const name=$('ename').value.trim(),empId=$('eid').value.trim().toUpperCase(),pin=$('epin').value;
+  if(!name||!/^[A-Z0-9-]+$/.test(empId)||pin.length<6)return say('Naam, sahi ID aur 6 ank ka PIN likhein');
+  const c=await A.createUserWithEmailAndPassword(auth2,empId.toLowerCase()+DOMAIN,pin);
+  await F.setDoc(F.doc(db,'employees',c.user.uid),{name,empId,role:$('erole').value,active:true});
+  await A.signOut(auth2);$('ename').value=$('eid').value=$('epin').value='';say('Employee jud gaya');await loadEmp();
+});
+run('change',async()=>{
+  const u=auth.currentUser;
+  await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,$('old').value));
+  await A.updatePassword(u,$('new').value);$('old').value=$('new').value='';say('Password badal gaya');
+});
+for(const t of ['A','E','P','M'])$('tab'+t).onclick=()=>{for(const x of ['A','E','P','M']){$('p'+x).hidden=x!==t;$('tab'+x).className=x===t?'':'alt'}if(t==='E')loadEmp().catch(e=>say(e.code));if(t==='M')loadAdmins().catch(e=>say(e.code))};
+</script>
+</body>
+</html>
