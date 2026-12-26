@@ -6,24 +6,39 @@
 <title>Balaji Enterprises Attendance</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef2f7;color:#14213d;font:16px/1.5 system-ui,sans-serif}
-header{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-main{max-width:640px;margin:auto;padding:12px}
-section,article{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
-input,select,button{font:inherit;width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:inherit}
-button{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;cursor:pointer}
-button.alt{background:#fff;color:#2563eb}
-.row{display:flex;gap:8px}
-label.c{display:block}.c input{width:auto;margin-right:8px}
-video,.shot{width:100%;border-radius:10px;background:#0f172a}
-article img{width:110px;border-radius:8px;float:right;margin-left:8px}
+body{margin:0;background:#f1f5f9;color:#0f172a;font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:#0f172a;color:#fff;padding:14px;display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#059669);display:grid;place-items:center;font-size:22px}
+header div{flex:1;line-height:1.3}header small{color:#94a3b8;display:block}
+main{max-width:640px;margin:auto;padding:14px}
+section,article{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0f172a0d}
+.hero{background:linear-gradient(110deg,#1d4ed8,#2563eb 55%,#059669);color:#fff;border:0}
+.hero h2{margin:6px 0;font-size:22px}.hero p{margin:0;opacity:.9}
+h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{font-weight:600;font-size:13px;display:block}
+input,select,button{font:inherit;width:100%;padding:12px;margin:5px 0 8px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:inherit}
+button{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+button.alt{background:#fff;color:#334155;border-color:#cbd5e1}
+button.go{background:linear-gradient(90deg,#2563eb,#059669);border:0;padding:15px}
+button.red{background:#e11d48;border-color:#e11d48}button.green{background:#059669;border-color:#059669}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.c{display:flex;gap:10px;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:8px}.c input{width:20px;height:20px;margin:0}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#fef3c7;color:#92400e}.badge.ok{background:#d1fae5;color:#065f46}
+video,.shot,.ph{width:100%;border-radius:16px;background:#0f172a}
+.ph{color:#94a3b8;text-align:center;padding:60px 20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stats div{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 16px;font-size:12px;font-weight:700}
+.stats b{display:block;font-size:30px}
+.stats .g{background:#ecfdf5;color:#047857}.stats .bl{background:#eff6ff;color:#1d4ed8}.stats .r{background:#fff1f2;color:#be123c}
+article img{width:100px;border-radius:12px;float:right;margin-left:8px}
+article .row{clear:both}
 [hidden]{display:none!important}
-#msg{position:sticky;top:0;background:#fef3c7;padding:10px;text-align:center}
-@media print{header,#msg,.np{display:none!important}body{background:#fff}article{break-inside:avoid;border:1px solid #999}}
+#msg{position:sticky;top:0;z-index:9;background:#fef3c7;padding:10px;text-align:center}
+@media print{header,#msg,.np,.stats{display:none!important}body{background:#fff}article{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
-<header><b>Balaji Enterprises</b><button id="out" style="width:auto" hidden>Logout</button></header>
+<header><span class="logo">🛡️</span><div><b>Balaji Enterprises</b><small>Smart Attendance &amp; Safety</small></div><button id="out" style="width:auto" hidden>Logout</button></header>
 <div id="msg" hidden></div>
 <main>
 <section id="login">
@@ -35,37 +50,51 @@ article img{width:110px;border-radius:8px;float:right;margin-left:8px}
 </section>
 
 <div id="emp" hidden>
+<section class="hero"><small>EMPLOYEE PORTAL</small><h2>Daily Attendance &amp; Safety Check-In</h2><p id="hello"></p><p><b id="clock"></b></p></section>
 <section>
-  <h2 id="hello"></h2>
-  <p id="clock"></p>
-  <select id="type"><option>Check-In</option><option>Check-Out</option></select>
-  <select id="shift"><option>Morning (9:00 AM - 6:00 PM)</option><option>General (10:00 AM - 7:00 PM)</option><option>Evening (2:00 PM - 10:00 PM)</option><option>Field Duty</option></select>
+  <label>ATTENDANCE TYPE</label>
+  <div class="row"><button id="tIn" class="green">● Check-In (Aana)</button><button id="tOut" class="alt">● Check-Out (Jaana)</button></div>
+  <select id="type" hidden><option>Check-In</option><option>Check-Out</option></select>
+  <label>Shift<select id="shift"><option>Morning (9:00 AM - 6:00 PM)</option><option>General (10:00 AM - 7:00 PM)</option><option>Evening (2:00 PM - 10:00 PM)</option><option>Field Duty</option></select></label>
+</section>
+<section>
+  <h3>✅ Safety Checklist <span class="badge" id="bS">Pending</span></h3>
   <label class="c"><input type="checkbox" class="chk" value="Helmet">Helmet / Safety Gear</label>
   <label class="c"><input type="checkbox" class="chk" value="Uniform">Uniform / ID Card</label>
   <label class="c"><input type="checkbox" class="chk" value="Ready">Ready for Shift</label>
 </section>
 <section>
-  <button id="cam" class="alt">Camera aur location chalu karein</button>
+  <h3>📷 Live Safety Selfie <span class="badge" id="bP">Not Captured</span></h3>
+  <div class="ph" id="ph">Selfie lein taaki safety gear aur ID card verify ho sake.</div>
   <video id="video" autoplay playsinline muted hidden></video>
-  <button id="snap" hidden>Photo lein</button>
   <img id="preview" class="shot" alt="Aapki selfie" hidden>
-  <p id="gps">Location abhi nahi li gayi.</p>
-  <input id="remarks" placeholder="Site name / Remarks (optional)" maxlength="100">
-  <button id="submit">Attendance submit karein</button>
+  <button id="cam">Open Live Camera</button>
+  <button id="snap" class="green" hidden>Photo lein</button>
+</section>
+<section>
+  <h3>📍 Live GPS Location <span class="badge" id="bG">Not Captured</span></h3>
+  <p id="gps">Location capture karne ke liye button dabayein.</p>
+  <button id="loc" class="red">Get My Location</button>
+</section>
+<section>
+  <label>Remarks / Site Name (Optional)<input id="remarks" placeholder="e.g. Main Office, Warehouse" maxlength="100"></label>
+  <button id="submit" class="go">✓ Submit Check-In Attendance</button>
 </section>
 </div>
 
 <div id="admin" hidden>
+<section class="hero np"><h2>Admin Control Panel</h2><p>Selfie, GPS location aur attendance approve karein</p></section>
 <section class="np">
   <div class="row"><button id="tabA">Attendance</button><button id="tabE" class="alt">Employees</button><button id="tabP" class="alt">Password</button><button id="tabM" class="alt" hidden>Admins</button></div>
 </section>
 <div id="pA">
+  <div class="stats"><div>TOTAL ENTRIES<b id="sT">0</b></div><div class="g">APPROVED<b id="sA">0</b></div><div class="bl">PENDING REVIEW<b id="sP">0</b></div><div class="r">FLAGGED / ISSUES<b id="sF">0</b></div></div>
   <section class="np">
     <label>Kab se<input type="date" id="from"></label>
     <label>Kab tak<input type="date" id="to"></label>
     <select id="status"><option value="">All Statuses</option><option>Pending</option><option>Approved</option><option>Flagged</option><option>Rejected</option></select>
     <button id="load">Dikhayein</button>
-    <button id="pdf" class="alt">PDF download</button>
+    <div class="row"><button id="pdf" class="alt">PDF download</button><button id="csv" class="green">CSV download</button></div>
   </section>
   <h3 id="count"></h3>
   <div id="feed"></div>
@@ -140,12 +169,23 @@ A.onAuthStateChanged(auth,async u=>{
 });
 setInterval(()=>$('clock').textContent=new Date().toLocaleString('en-IN'),1000);
 
+const badge=(id,ok,t)=>{$(id).textContent=t;$(id).className='badge'+(ok?' ok':'')};
+function locate(){
+  pos=null;badge('bG',false,'Searching');$('gps').textContent='Location le rahe hain...';
+  const got=p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};$('gps').textContent=`Location mil gayi (±${pos.acc} m)`;badge('bG',true,'Captured')};
+  const fail=e=>{badge('bG',false,'Not Captured');$('gps').textContent=e.code===1?'Location permission band hai. Chrome mein Allow karein.':'Location nahi mili. GPS on karke dobara dabayein.'};
+  navigator.geolocation.getCurrentPosition(got,()=>navigator.geolocation.getCurrentPosition(got,fail,{timeout:20000}),{enableHighAccuracy:true,timeout:20000});
+}
+run('loc',async()=>locate());
 run('cam',async()=>{
-  pos=photo=null;$('preview').hidden=true;$('gps').textContent='Location le rahe hain...';
+  photo=null;$('preview').hidden=true;badge('bP',false,'Not Captured');
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
-  $('video').srcObject=stream;$('video').hidden=$('snap').hidden=false;
-  navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};$('gps').textContent=`Location mil gayi (±${pos.acc} m)`},()=>$('gps').textContent='Location allow karein aur GPS on karein.',{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  $('video').srcObject=stream;$('video').hidden=$('snap').hidden=false;$('ph').hidden=$('cam').hidden=true;
+  if(!pos)locate();
 });
+const setType=t=>{$('type').value=t;$('tIn').className=t==='Check-In'?'green':'alt';$('tOut').className=t==='Check-Out'?'red':'alt';$('submit').textContent=`✓ Submit ${t} Attendance`};
+$('tIn').onclick=()=>setType('Check-In');$('tOut').onclick=()=>setType('Check-Out');
+document.querySelectorAll('.chk').forEach(x=>x.onchange=()=>{const ok=document.querySelectorAll('.chk:checked').length===3;badge('bS',ok,ok?'Done':'Pending')});
 run('snap',async()=>{
   const v=$('video');if(!pos)return say('Location aane tak rukein');if(!v.videoWidth)return say('Camera load ho raha hai');
   const c=document.createElement('canvas');c.width=480;c.height=480*v.videoHeight/v.videoWidth;
@@ -153,7 +193,7 @@ run('snap',async()=>{
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-46,480,46);g.fillStyle='#fff';g.font='15px sans-serif';
   g.fillText(new Date().toLocaleString('en-IN'),8,c.height-27);g.fillText(`GPS ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`,8,c.height-8);
   photo=c.toDataURL('image/jpeg',.6);$('preview').src=photo;$('preview').hidden=false;
-  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=true;
+  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=true;$('cam').hidden=false;$('cam').textContent='Dobara photo lein';badge('bP',true,'Captured');
 });
 run('submit',async()=>{
   if(!photo||!pos)return say('Pehle photo aur location lein');
@@ -161,20 +201,28 @@ run('submit',async()=>{
   const type=$('type').value;
   try{await F.setDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${type}`),{uid:me.uid,empId:me.empId,name:me.name,role:me.role,type,shift:$('shift').value,checks:[...document.querySelectorAll('.chk:checked')].map(x=>x.value).join(', '),lat:pos.lat,lng:pos.lng,acc:pos.acc,photo,remarks:$('remarks').value,status:'Pending',at:F.serverTimestamp()})}
   catch(e){if(e.code==='permission-denied')return say(`Aaj ka ${type} pehle se laga hai, ya permission nahi hai`);throw e}
-  say(type+' submit ho gaya');photo=null;$('preview').hidden=true;
+  say(type+' submit ho gaya');photo=null;$('preview').hidden=true;$('ph').hidden=false;badge('bP',false,'Not Captured');
 });
 
 async function loadFeed(){
+  if(!$('to').value)$('to').value=$('from').value;
   const q=F.query(F.collection(db,'attendance'),F.where('at','>=',new Date($('from').value+'T00:00:00')),F.where('at','<=',new Date($('to').value+'T23:59:59.999')),F.orderBy('at','desc'));
   rows=(await F.getDocs(q)).docs.map(d=>({id:d.id,...d.data()}));show();
 }
 function show(){
+  const n=x=>rows.filter(r=>r.status===x).length;
+  $('sT').textContent=rows.length;$('sA').textContent=n('Approved');$('sP').textContent=n('Pending');$('sF').textContent=n('Flagged');
   const list=rows.filter(r=>!$('status').value||r.status===$('status').value);
   $('count').textContent=`${$('from').value} se ${$('to').value}: ${list.length} record`;
   $('feed').innerHTML=list.map(r=>`<article><img src="${esc(r.photo)}" alt="selfie"><b>${esc(r.name)}</b> (${esc(r.empId)})<br>${esc(r.type)}: ${r.at.toDate().toLocaleString('en-IN')}<br>${esc(r.shift)}<br>Safety: ${esc(r.checks)||'kuch nahi'}<br>${esc(r.remarks)}<br><a target="_blank" href="https://maps.google.com/?q=${Number(r.lat)},${Number(r.lng)}">Location dekhein</a> (±${Number(r.acc)} m)<br>Status: <b>${esc(r.status)}</b><div class="row np">${['Approved','Flagged','Rejected'].map(s=>`<button class="alt" data-id="${esc(r.id)}" data-s="${s}">${s}</button>`).join('')}</div></article>`).join('')||'<p>Koi record nahi mila.</p>';
 }
 $('feed').onclick=async e=>{const {id,s}=e.target.dataset;if(!id)return;try{await F.updateDoc(F.doc(db,'attendance',id),{status:s});rows.find(r=>r.id===id).status=s;show()}catch(x){say(x.code)}};
 run('load',loadFeed);$('status').onchange=show;$('pdf').onclick=()=>window.print();
+$('csv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const lines=[['ID','Name','Type','Date Time','Shift','Status','Latitude','Longitude','Remarks'],...rows.filter(r=>!$('status').value||r.status===$('status').value).map(r=>[r.empId,r.name,r.type,r.at.toDate().toLocaleString('en-IN'),r.shift,r.status,r.lat,r.lng,r.remarks])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='attendance.csv';a.click();
+};
 
 async function loadEmp(){
   const s=await F.getDocs(F.collection(db,'employees'));
