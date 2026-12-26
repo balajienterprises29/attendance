@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0f172a">
 <title>Balaji Enterprises Attendance</title>
 <style>
 *{box-sizing:border-box}
@@ -34,7 +35,18 @@ article img{width:100px;border-radius:12px;float:right;margin-left:8px}
 article .row{clear:both}
 [hidden]{display:none!important}
 #msg{position:sticky;top:0;z-index:9;background:#fef3c7;padding:10px;text-align:center}
-@media print{header,#msg,.np,.stats{display:none!important}body{background:#fff}article{break-inside:avoid;box-shadow:none}}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;align-items:center}.cg button{padding:8px 0;margin:0}.cg b{grid-column:span 5}.cg i{display:block}
+article img{float:left!important;margin:0 12px 0 0!important;height:130px;object-fit:cover}
+.t{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}.th{display:flex;justify-content:space-between;align-items:center}
+.badge.no{background:#ffe4e6;color:#be123c}.why{display:block;color:#be123c;font-weight:600;margin-top:6px;clear:both}
+#msg.ok{position:fixed;top:auto;bottom:20px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;border-radius:99px;padding:8px 18px;white-space:nowrap}
+.chips button{padding:8px 2px;font-size:12px}#range span{text-align:center}
+#viewer{position:fixed;inset:0;z-index:20;background:#000e;display:flex;flex-direction:column;padding:10px}
+.vb{display:flex;gap:8px}.vs{flex:1;overflow:auto}#big{width:100%;display:block}
+#report{position:fixed;inset:0;z-index:8;background:#f1f5f9;overflow:auto;padding:12px}
+#report table{border-collapse:collapse;background:#fff;font-size:12px;white-space:nowrap}#report td,#report th{border:1px solid #cbd5e1;padding:6px 8px}
+#rb{overflow-x:auto}
+@media print{#viewer{display:none!important}#feed[hidden]{display:block!important}header,#msg,.np,.stats{display:none!important}body{background:#fff}article{break-inside:avoid;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -46,14 +58,18 @@ article .row{clear:both}
   <input id="user" placeholder="Employee ID (BE-101)" autocapitalize="off">
   <input id="pass" type="password" placeholder="PIN / Password">
   <button id="in">Login</button>
-  <div id="adm" hidden><button id="reg" class="alt">Naya admin account banayein</button><button id="forgot" class="alt">Password bhool gaye?</button></div>
+  <div id="adm" hidden><button id="reg" class="alt">Create new admin account</button><button id="forgot" class="alt">Forgot password?</button></div>
 </section>
 
 <div id="emp" hidden>
 <section class="hero"><small>EMPLOYEE PORTAL</small><h2>Daily Attendance &amp; Safety Check-In</h2><p id="hello"></p><p><b id="clock"></b></p></section>
 <section>
+  <h3>🗓️ Today's Status</h3>
+  <div id="today"></div>
+</section>
+<section>
   <label>ATTENDANCE TYPE</label>
-  <div class="row"><button id="tIn" class="green">● Check-In (Aana)</button><button id="tOut" class="alt">● Check-Out (Jaana)</button></div>
+  <div class="row"><button id="tIn" class="green">● Check-In</button><button id="tOut" class="alt">● Check-Out</button></div>
   <select id="type" hidden><option>Check-In</option><option>Check-Out</option></select>
   <label>Shift<select id="shift"><option>Morning (9:00 AM - 6:00 PM)</option><option>General (10:00 AM - 7:00 PM)</option><option>Evening (2:00 PM - 10:00 PM)</option><option>Field Duty</option></select></label>
 </section>
@@ -64,17 +80,13 @@ article .row{clear:both}
   <label class="c"><input type="checkbox" class="chk" value="Ready">Ready for Shift</label>
 </section>
 <section>
-  <h3>📷 Live Safety Selfie <span class="badge" id="bP">Not Captured</span></h3>
-  <div class="ph" id="ph">Selfie lein taaki safety gear aur ID card verify ho sake.</div>
+  <h3>📷 Live Selfie &amp; Location <span class="badge" id="bP">Not Captured</span></h3>
+  <div class="ph" id="ph">Take a selfie to verify your safety gear and ID card.</div>
   <video id="video" autoplay playsinline muted hidden></video>
-  <img id="preview" class="shot" alt="Aapki selfie" hidden>
+  <img id="preview" class="shot" alt="Your selfie" hidden>
   <button id="cam">Open Live Camera</button>
-  <button id="snap" class="green" hidden>Photo lein</button>
-</section>
-<section>
-  <h3>📍 Live GPS Location <span class="badge" id="bG">Not Captured</span></h3>
-  <p id="gps">Location capture karne ke liye button dabayein.</p>
-  <button id="loc" class="red">Get My Location</button>
+  <button id="snap" class="green" hidden>Take Photo</button>
+  <p id="gpsRow" hidden>📍 <span id="gps"></span> <span class="badge" id="bG">GPS</span></p>
 </section>
 <section>
   <label>Remarks / Site Name (Optional)<input id="remarks" placeholder="e.g. Main Office, Warehouse" maxlength="100"></label>
@@ -83,41 +95,46 @@ article .row{clear:both}
 </div>
 
 <div id="admin" hidden>
-<section class="hero np"><h2>Admin Control Panel</h2><p>Selfie, GPS location aur attendance approve karein</p></section>
+<section class="hero np"><h2>Admin Control Panel</h2><p>Review selfies and GPS locations, and approve attendance</p></section>
 <section class="np">
   <div class="row"><button id="tabA">Attendance</button><button id="tabE" class="alt">Employees</button><button id="tabP" class="alt">Password</button><button id="tabM" class="alt" hidden>Admins</button></div>
 </section>
 <div id="pA">
   <div class="stats"><div>TOTAL ENTRIES<b id="sT">0</b></div><div class="g">APPROVED<b id="sA">0</b></div><div class="bl">PENDING REVIEW<b id="sP">0</b></div><div class="r">FLAGGED / ISSUES<b id="sF">0</b></div></div>
   <section class="np">
-    <label>Kab se<input type="date" id="from"></label>
-    <label>Kab tak<input type="date" id="to"></label>
+    <label>Date Range</label>
+    <button id="range" class="alt row"></button>
+    <div class="row chips"><button class="alt" data-q="0">Today</button><button class="alt" data-q="1">Yesterday</button><button class="alt" data-q="7">7 Days</button><button class="alt" data-q="m">This Month</button></div>
+    <div id="cal" hidden></div>
+    <input type="hidden" id="from"><input type="hidden" id="to">
     <select id="status"><option value="">All Statuses</option><option>Pending</option><option>Approved</option><option>Flagged</option><option>Rejected</option></select>
-    <button id="load">Dikhayein</button>
-    <div class="row"><button id="pdf" class="alt">PDF download</button><button id="csv" class="green">CSV download</button></div>
+    <button id="load">Show Attendance</button>
+    <div class="row"><button id="pdf" class="alt">PDF Report</button><button id="csv" class="green">CSV Report</button></div>
   </section>
   <h3 id="count"></h3>
-  <div id="feed"></div>
+  <div id="feed" hidden></div>
 </div>
 <div id="pE" hidden>
   <section>
     <input id="ename" placeholder="Full name">
     <input id="eid" placeholder="ID (BE-101)">
     <select id="erole"><option>Data Entry</option><option>Store Keeper</option><option>Field Staff</option><option>Office Staff</option><option>Supervisor</option><option>Driver / Delivery</option></select>
-    <input id="epin" placeholder="PIN (kam se kam 6 ank)" inputmode="numeric">
-    <button id="add">Employee jodein</button>
+    <input id="epin" placeholder="PIN (at least 6 digits)" inputmode="numeric">
+    <button id="add">Add Employee</button>
   </section>
   <div id="list"></div>
 </div>
 <div id="pM" hidden></div>
 <section id="pP" hidden>
-  <input id="old" type="password" placeholder="Purana password">
-  <input id="new" type="password" placeholder="Naya password (kam se kam 6)">
-  <button id="change">Password badlein</button>
+  <input id="old" type="password" placeholder="Current password">
+  <input id="new" type="password" placeholder="New password (at least 6 characters)">
+  <button id="change">Change Password</button>
 </section>
 </div>
 </main>
 
+<div id="report" class="np" hidden><div class="vb"><button id="rd" class="green">⬇ Download</button><button id="rx" class="red">✕ Close</button></div><h3 id="rt"></h3><div id="rb"></div></div>
+<div id="viewer" hidden><div class="vb"><button id="zout">−</button><button id="zin">+</button><button id="zx" class="red">✕ Close</button></div><div class="vs"><img id="big" alt="Employee photo"></div></div>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const {initializeApp}=await import(V+'app.js');
@@ -131,77 +148,86 @@ const DOMAIN='@balaji-attendance.app';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=d=>d.toLocaleDateString('en-CA');
-const say=t=>{$('msg').textContent=t;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,5000)};
-const run=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say('Nahi hua: '+(e.code||e.message))}b.disabled=false};
+const say=(t,ok)=>{$('msg').className=ok?'ok':'';$('msg').textContent=t;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,5000)};
+const run=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say('Failed: '+(e.code||e.message))}b.disabled=false};
 let me,pos,photo,stream,rows=[];
 
 let asAdmin=false;
 const mode=a=>{asAdmin=a;$('adm').hidden=!a;$('mA').className=a?'':'alt';$('mE').className=a?'alt':'';$('user').placeholder=a?'Admin Gmail':'Employee ID (BE-101)'};
 $('mE').onclick=()=>mode(false);$('mA').onclick=()=>mode(true);
-run('in',async()=>{const u=$('user').value.trim();if(asAdmin!==u.includes('@'))return say(asAdmin?'Admin Gmail likhein':'Employee ID likhein');await A.signInWithEmailAndPassword(auth,asAdmin?u:u.toLowerCase()+DOMAIN,$('pass').value)});
-run('reg',async()=>{const u=$('user').value.trim();if(!u.includes('@')||$('pass').value.length<6)return say('Apna Gmail aur 6+ ka naya password likhein, phir yeh button dabayein');await A.createUserWithEmailAndPassword(auth,u,$('pass').value)});
+run('in',async()=>{const u=$('user').value.trim();if(asAdmin!==u.includes('@'))return say(asAdmin?'Enter the admin Gmail':'Enter your Employee ID');await A.signInWithEmailAndPassword(auth,asAdmin?u:u.toLowerCase()+DOMAIN,$('pass').value)});
+run('reg',async()=>{const u=$('user').value.trim();if(!u.includes('@')||$('pass').value.length<6)return say('Enter your Gmail and a new password (6+ characters), then tap this button');await A.createUserWithEmailAndPassword(auth,u,$('pass').value)});
 async function adminStart(u){
   let owner=true;
   try{await F.getDocs(F.collection(db,'admins'))}catch(e){owner=false}
   if(!owner){
     const ref=F.doc(db,'admins',u.uid),s=await F.getDoc(ref);
     if(!s.exists())await F.setDoc(ref,{email:u.email,approved:false});
-    if(!s.data()?.approved)return say('Request bhej di hai. Owner ke approve karne ke baad dobara kholein.');
+    if(!s.data()?.approved)return say('Request sent. Open the app again after the owner approves it.');
   }
-  $('admin').hidden=false;$('tabM').hidden=!owner;$('from').value=$('to').value=day(new Date());await loadFeed();
+  $('admin').hidden=false;$('tabM').hidden=!owner;$('from').value=$('to').value=day(new Date());label();await loadFeed();
 }
 async function loadAdmins(){
   const s=await F.getDocs(F.collection(db,'admins'));
-  $('pM').innerHTML=s.docs.map(d=>{const a=d.data();return `<article><b>${esc(a.email)}</b><button class="alt" data-u="${d.id}" data-a="${a.approved?0:1}">${a.approved?'Admin se hatayein':'Approve karein'}</button></article>`}).join('')||'<p>Koi request nahi.</p>';
+  $('pM').innerHTML=s.docs.map(d=>{const a=d.data();return `<article><b>${esc(a.email)}</b><button class="alt" data-u="${d.id}" data-a="${a.approved?0:1}">${a.approved?'Remove admin':'Approve'}</button></article>`}).join('')||'<p>No requests.</p>';
 }
 $('pM').onclick=async e=>{const {u,a}=e.target.dataset;if(!u)return;try{await F.updateDoc(F.doc(db,'admins',u),{approved:a==='1'});await loadAdmins()}catch(x){say(x.code)}};
-run('forgot',async()=>{const u=$('user').value.trim();if(!u.includes('@'))return say('Pehle admin Gmail likhein');await A.sendPasswordResetEmail(auth,u);say('Gmail check karein (spam bhi)')});
+run('forgot',async()=>{const u=$('user').value.trim();if(!u.includes('@'))return say('Enter the admin Gmail first');await A.sendPasswordResetEmail(auth,u);say('Check your Gmail (and spam folder)')});
 run('out',async()=>{await A.signOut(auth);location.reload()});
 
 A.onAuthStateChanged(auth,async u=>{
   $('login').hidden=!!u;$('out').hidden=!u;
   if(!u)return;
-  if(!u.email.endsWith(DOMAIN)){adminStart(u).catch(e=>say('Admin access nahi mila: '+e.code));return}
+  if(!u.email.endsWith(DOMAIN)){adminStart(u).catch(e=>say('Admin access denied: '+e.code));return}
   const s=await F.getDoc(F.doc(db,'employees',u.uid));
-  if(!s.exists()||!s.data().active){say('Account band hai. Admin se baat karein.');return}
+  if(!s.exists()||!s.data().active){say('Account disabled. Contact your admin.');return}
   me={uid:u.uid,...s.data()};
-  $('emp').hidden=false;$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`;
+  $('emp').hidden=false;loadToday().catch(e=>say(e.code));$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`;
 });
+async function loadToday(){
+  const h=[];
+  for(const t of ['Check-In','Check-Out']){
+    const d=await F.getDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${t}`)),r=d.exists()?d.data():null;
+    const c=!r?'':r.status==='Approved'?'ok':r.status==='Rejected'?'no':'';
+    h.push(`<div class="t"><div class="th"><b>${t}</b><span>${r&&r.at?r.at.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'--:--'}</span><span class="badge ${c}">${r?esc(r.status):'Not marked'}</span></div>${r&&r.status==='Rejected'?`<small class="why">Reason: ${esc(r.reason)||'Not given'}</small><button class="red" data-again="${t}">Submit ${t} again</button>`:''}</div>`);
+  }
+  $('today').innerHTML=h.join('');
+}
+$('today').onclick=e=>{const t=e.target.dataset.again;if(!t)return;$(t==='Check-In'?'tIn':'tOut').click();$('video').closest('section').scrollIntoView({behavior:'smooth'});say('Take a new photo and submit again')};
 setInterval(()=>$('clock').textContent=new Date().toLocaleString('en-IN'),1000);
 
 const badge=(id,ok,t)=>{$(id).textContent=t;$(id).className='badge'+(ok?' ok':'')};
 function locate(){
-  pos=null;badge('bG',false,'Searching');$('gps').textContent='Location le rahe hain...';
-  const got=p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};$('gps').textContent=`Location mil gayi (±${pos.acc} m)`;badge('bG',true,'Captured')};
-  const fail=e=>{badge('bG',false,'Not Captured');$('gps').textContent=e.code===1?'Location permission band hai. Chrome mein Allow karein.':'Location nahi mili. GPS on karke dobara dabayein.'};
+  pos=null;$('gpsRow').hidden=false;badge('bG',false,'Searching');$('gps').textContent='Getting location...';
+  const got=p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};$('gps').textContent=`Location captured (±${pos.acc} m)`;badge('bG',true,'Captured')};
+  const fail=e=>{badge('bG',false,'Not Captured');$('gps').textContent=e.code===1?'Location permission is off. Allow it in Chrome.':'Location not found. Turn on GPS and tap Take Photo again.'};
   navigator.geolocation.getCurrentPosition(got,()=>navigator.geolocation.getCurrentPosition(got,fail,{timeout:20000}),{enableHighAccuracy:true,timeout:20000});
 }
-run('loc',async()=>locate());
 run('cam',async()=>{
   photo=null;$('preview').hidden=true;badge('bP',false,'Not Captured');
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
   $('video').srcObject=stream;$('video').hidden=$('snap').hidden=false;$('ph').hidden=$('cam').hidden=true;
-  if(!pos)locate();
+  locate();
 });
 const setType=t=>{$('type').value=t;$('tIn').className=t==='Check-In'?'green':'alt';$('tOut').className=t==='Check-Out'?'red':'alt';$('submit').textContent=`✓ Submit ${t} Attendance`};
 $('tIn').onclick=()=>setType('Check-In');$('tOut').onclick=()=>setType('Check-Out');
 document.querySelectorAll('.chk').forEach(x=>x.onchange=()=>{const ok=document.querySelectorAll('.chk:checked').length===3;badge('bS',ok,ok?'Done':'Pending')});
 run('snap',async()=>{
-  const v=$('video');if(!pos)return say('Location aane tak rukein');if(!v.videoWidth)return say('Camera load ho raha hai');
-  const c=document.createElement('canvas');c.width=480;c.height=480*v.videoHeight/v.videoWidth;
+  const v=$('video');if(!pos){if($('bG').textContent!=='Searching')locate();return say('Please wait for the location')}if(!v.videoWidth)return say('Camera is loading');
+  const c=document.createElement('canvas');c.width=640;c.height=640*v.videoHeight/v.videoWidth;
   const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
-  g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-46,480,46);g.fillStyle='#fff';g.font='15px sans-serif';
+  g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-46,c.width,46);g.fillStyle='#fff';g.font='15px sans-serif';
   g.fillText(new Date().toLocaleString('en-IN'),8,c.height-27);g.fillText(`GPS ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`,8,c.height-8);
-  photo=c.toDataURL('image/jpeg',.6);$('preview').src=photo;$('preview').hidden=false;
-  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=true;$('cam').hidden=false;$('cam').textContent='Dobara photo lein';badge('bP',true,'Captured');
+  photo=c.toDataURL('image/jpeg',.7);if(photo.length>190000)photo=c.toDataURL('image/jpeg',.5);$('preview').src=photo;$('preview').hidden=false;
+  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=true;$('cam').hidden=false;$('cam').textContent='Retake Photo';badge('bP',true,'Captured');
 });
 run('submit',async()=>{
-  if(!photo||!pos)return say('Pehle photo aur location lein');
-  if(Date.now()-pos.t>300000)return say('Photo purani ho gayi, dobara lein');
+  if(!photo||!pos)return say('Take a photo with location first');
+  if(Date.now()-pos.t>300000)return say('Photo expired, please retake it');
   const type=$('type').value;
   try{await F.setDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${type}`),{uid:me.uid,empId:me.empId,name:me.name,role:me.role,type,shift:$('shift').value,checks:[...document.querySelectorAll('.chk:checked')].map(x=>x.value).join(', '),lat:pos.lat,lng:pos.lng,acc:pos.acc,photo,remarks:$('remarks').value,status:'Pending',at:F.serverTimestamp()})}
-  catch(e){if(e.code==='permission-denied')return say(`Aaj ka ${type} pehle se laga hai, ya permission nahi hai`);throw e}
-  say(type+' submit ho gaya');photo=null;$('preview').hidden=true;$('ph').hidden=false;badge('bP',false,'Not Captured');
+  catch(e){if(e.code==='permission-denied')return say(`Today's ${type} is already marked, or you do not have permission`);throw e}
+  say('✓ '+type+' submitted',true);loadToday().catch(()=>{});photo=null;$('preview').hidden=true;$('ph').hidden=false;badge('bP',false,'Not Captured');
 });
 
 async function loadFeed(){
@@ -213,33 +239,102 @@ function show(){
   const n=x=>rows.filter(r=>r.status===x).length;
   $('sT').textContent=rows.length;$('sA').textContent=n('Approved');$('sP').textContent=n('Pending');$('sF').textContent=n('Flagged');
   const list=rows.filter(r=>!$('status').value||r.status===$('status').value);
-  $('count').textContent=`${$('from').value} se ${$('to').value}: ${list.length} record`;
-  $('feed').innerHTML=list.map(r=>`<article><img src="${esc(r.photo)}" alt="selfie"><b>${esc(r.name)}</b> (${esc(r.empId)})<br>${esc(r.type)}: ${r.at.toDate().toLocaleString('en-IN')}<br>${esc(r.shift)}<br>Safety: ${esc(r.checks)||'kuch nahi'}<br>${esc(r.remarks)}<br><a target="_blank" href="https://maps.google.com/?q=${Number(r.lat)},${Number(r.lng)}">Location dekhein</a> (±${Number(r.acc)} m)<br>Status: <b>${esc(r.status)}</b><div class="row np">${['Approved','Flagged','Rejected'].map(s=>`<button class="alt" data-id="${esc(r.id)}" data-s="${s}">${s}</button>`).join('')}</div></article>`).join('')||'<p>Koi record nahi mila.</p>';
+  $('count').textContent=`${$('from').value} to ${$('to').value}: ${list.length} record(s)`;
+  $('feed').innerHTML=list.map(r=>`<article><img src="${esc(r.photo)}" alt="selfie"><b>${esc(r.name)}</b> <small>${esc(r.empId)}</small><br><span class="badge ${r.type==='Check-In'?'ok':''}">${esc(r.type)}</span> <b>${r.at.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.at.toDate().toLocaleDateString('en-IN')} · ${esc(r.shift)}<br>Safety: ${esc(r.checks)||'None'} ${esc(r.remarks)}</small><br><a target="_blank" href="https://maps.google.com/?q=${Number(r.lat)},${Number(r.lng)}">📍 View location</a> <small>(±${Number(r.acc)} m)</small><br>Status: <b>${esc(r.status)}</b>${r.status==='Rejected'?`<div class="why">Reason: ${esc(r.reason)||'Not given'}</div>`:''}<div class="row np">${[['Approved','green','✓ Approve'],['Flagged','alt','⚑ Flag'],['Rejected','red','✕ Reject']].map(([v,c,t])=>`<button class="${c}" data-id="${esc(r.id)}" data-s="${v}">${t}</button>`).join('')}</div><div class="rj np" hidden><input maxlength="150" placeholder="Why are you rejecting this?"><button class="red" data-id="${esc(r.id)}" data-s="Rejected" data-ok="1">Confirm Reject</button></div></article>`).join('')||'<p>No records found.</p>';
 }
-$('feed').onclick=async e=>{const {id,s}=e.target.dataset;if(!id)return;try{await F.updateDoc(F.doc(db,'attendance',id),{status:s});rows.find(r=>r.id===id).status=s;show()}catch(x){say(x.code)}};
-run('load',loadFeed);$('status').onchange=show;$('pdf').onclick=()=>window.print();
+$('feed').onclick=async e=>{
+  if(e.target.tagName==='IMG')return openPhoto(e.target.src);
+  const {id,s,ok}=e.target.dataset;if(!id)return;
+  const box=e.target.closest('article').querySelector('.rj');
+  if(s==='Rejected'&&!ok){box.hidden=false;box.firstChild.focus();return}
+  const reason=s==='Rejected'?box.firstChild.value.trim():'';
+  if(s==='Rejected'&&!reason)return say('Please write a reason');
+  try{await F.updateDoc(F.doc(db,'attendance',id),{status:s,reason});Object.assign(rows.find(r=>r.id===id),{status:s,reason});show()}catch(x){say(x.code)}
+};
+let zoom=1;
+const setZoom=z=>{zoom=Math.min(4,Math.max(1,z));$('big').style.width=zoom*100+'%'};
+function openPhoto(src){$('big').src=src;setZoom(1);$('viewer').hidden=false}
+$('zin').onclick=()=>setZoom(zoom+.5);$('zout').onclick=()=>setZoom(zoom-.5);$('zx').onclick=()=>$('viewer').hidden=true;
+$('big').onclick=()=>setZoom(zoom>=4?1:zoom+1);
+run('load',async()=>{const open=$('feed').hidden;if(open)await loadFeed();$('feed').hidden=!open;$('load').textContent=open?'Hide Attendance':'Show Attendance'});
+let view=new Date(),start=null;
+const nice=v=>new Date(v+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const label=()=>$('range').innerHTML=`<span><small>FROM</small><br>📅 ${nice($('from').value)}</span><span><small>TO</small><br>📅 ${nice($('to').value)}</span>`;
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+  const q=b.dataset.q,a=new Date(),z=new Date();
+  if(q==='m')a.setDate(1);else if(q==='1'){a.setDate(a.getDate()-1);z.setDate(z.getDate()-1)}else if(q==='7')a.setDate(a.getDate()-6);
+  $('from').value=day(a);$('to').value=day(z);start=null;$('cal').hidden=true;label();loadFeed().catch(x=>say(x.code));
+});
+
+function cal(){
+  const y=view.getFullYear(),m=view.getMonth();
+  let h=`<div class="cg"><button class="alt" data-m="-1">‹</button><b>${view.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="alt" data-m="1">›</button>`+['S','M','T','W','T','F','S'].map(x=>`<small>${x}</small>`).join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const v=day(new Date(y,m,i)),on=start?v===start:v>=$('from').value&&v<=$('to').value;h+=`<button class="${on?'':'alt'}" data-d="${v}">${i}</button>`}
+  $('cal').innerHTML=h+'</div><small>'+(start?'Now tap the end date':'Tap the start date, then the end date. Tap twice for one day.')+'</small>';
+}
+$('range').onclick=()=>{$('cal').hidden=!$('cal').hidden;start=null;view=new Date($('from').value+'T00:00');label();cal()};
+$('cal').onclick=e=>{const {m,d}=e.target.dataset;
+  if(m){view=new Date(view.getFullYear(),view.getMonth()+Number(m),1);return cal()}
+  if(!d)return;
+  if(!start){start=d;return cal()}
+  [$('from').value,$('to').value]=[start,d].sort();start=null;$('cal').hidden=true;label();loadFeed().catch(x=>say(x.code));
+};$('status').onchange=show;const makePDF=async()=>{
+  if(!$('to').value)$('to').value=$('from').value;
+  await loadFeed();
+  const list=rows.filter(r=>!$('status').value||r.status===$('status').value);
+  if(!list.length)return say('No records to download');
+  if(!window.jspdf)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';t.onload=ok;t.onerror=()=>no(new Error('PDF tool did not load. Check internet.'));document.head.append(t)});
+  const p=new window.jspdf.jsPDF();
+  p.setFontSize(16);p.text('Balaji Enterprises - Attendance Report',14,16);
+  p.setFontSize(10);p.text(`${nice($('from').value)} to ${nice($('to').value)}  |  ${list.length} record(s)`,14,23);
+  let y=30;
+  for(const r of list){
+    if(y+42>287){p.addPage();y=14}
+    p.setDrawColor(200);p.rect(14,y,182,40);
+    try{p.addImage(r.photo,'JPEG',16,y+2,27,36)}catch(e){}
+    const lines=[`${r.name} (${r.empId})`,`${r.type}: ${r.at.toDate().toLocaleString('en-IN')}`,`Shift: ${r.shift}`,`Safety: ${r.checks||'None'}`,`Location: ${r.lat}, ${r.lng}`,`Status: ${r.status}${r.status==='Rejected'&&r.reason?' - '+r.reason:''}`];
+    lines.forEach((t,i)=>p.text(p.splitTextToSize(String(t),145)[0],48,y+7+i*6));
+    y+=44;
+  }
+  p.save(`attendance_${$('from').value}_to_${$('to').value}.pdf`);say('✓ PDF downloaded',true);
+};
+function openReport(title,html,download){
+  $('rt').textContent=title;$('rb').innerHTML=html;$('report').hidden=false;
+  $('rd').onclick=()=>Promise.resolve(download()).catch(e=>say('Failed: '+e.message));
+}
+$('rx').onclick=()=>$('report').hidden=true;
+run('pdf',async()=>{
+  if(!$('to').value)$('to').value=$('from').value;
+  await loadFeed();
+  const list=rows.filter(r=>!$('status').value||r.status===$('status').value);
+  if(!list.length)return say('No records found');
+  openReport('PDF Report',list.map(r=>`<article><img src="${esc(r.photo)}" alt="selfie"><b>${esc(r.name)}</b> (${esc(r.empId)})<br>${esc(r.type)}: ${r.at.toDate().toLocaleString('en-IN')}<br>${esc(r.shift)}<br>Safety: ${esc(r.checks)||'None'}<br>Status: <b>${esc(r.status)}</b> ${r.status==='Rejected'?esc(r.reason):''}<div style="clear:both"></div></article>`).join(''),makePDF);
+});
 $('csv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
-  const lines=[['ID','Name','Type','Date Time','Shift','Status','Latitude','Longitude','Remarks'],...rows.filter(r=>!$('status').value||r.status===$('status').value).map(r=>[r.empId,r.name,r.type,r.at.toDate().toLocaleString('en-IN'),r.shift,r.status,r.lat,r.lng,r.remarks])];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='attendance.csv';a.click();
+  const g={},time=r=>r?r.at.toDate().toLocaleTimeString('en-IN'):'',st=r=>r?r.status+(r.status==='Rejected'&&r.reason?': '+r.reason:''):'',loc=r=>r?`${r.lat}, ${r.lng}`:'';
+  for(const r of [...rows].reverse()){const k=day(r.at.toDate())+r.uid;(g[k]||={})[r.type]=r}
+  const f=$('status').value;
+  const lines=[['Date','ID','Name','Shift','Check-In','Check-In Status','Check-Out','Check-Out Status','Check-In Location','Check-Out Location','Remarks'],...Object.values(g).filter(p=>!f||Object.values(p).some(r=>r.status===f)).map(p=>{const i=p['Check-In'],o=p['Check-Out'],x=i||o;return[x.at.toDate().toLocaleDateString('en-IN'),x.empId,x.name,x.shift,time(i),st(i),time(o),st(o),loc(i),loc(o),[i?.remarks,o?.remarks].filter(Boolean).join(' / ')]})];
+  openReport('CSV Report',`<table>${lines.map((l,i)=>`<tr>${l.map(v=>i?`<td>${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')}</tr>`).join('')}</table>`,()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='attendance.csv';a.click();say('✓ CSV downloaded',true)});
 };
 
 async function loadEmp(){
   const s=await F.getDocs(F.collection(db,'employees'));
-  $('list').innerHTML=s.docs.map(d=>{const e=d.data();return `<article><b>${esc(e.name)}</b> (${esc(e.empId)}), ${esc(e.role)}<button class="alt" data-u="${d.id}" data-a="${e.active?0:1}">${e.active?'Remove':'Wapas jodein'}</button></article>`}).join('');
+  $('list').innerHTML=s.docs.map(d=>{const e=d.data();return `<article><b>${esc(e.name)}</b> (${esc(e.empId)}), ${esc(e.role)}<button class="alt" data-u="${d.id}" data-a="${e.active?0:1}">${e.active?'Remove':'Restore'}</button></article>`}).join('');
 }
 $('list').onclick=async e=>{const {u,a}=e.target.dataset;if(!u)return;try{await F.updateDoc(F.doc(db,'employees',u),{active:a==='1'});await loadEmp()}catch(x){say(x.code)}};
 run('add',async()=>{
   const name=$('ename').value.trim(),empId=$('eid').value.trim().toUpperCase(),pin=$('epin').value;
-  if(!name||!/^[A-Z0-9-]+$/.test(empId)||pin.length<6)return say('Naam, sahi ID aur 6 ank ka PIN likhein');
+  if(!name||!/^[A-Z0-9-]+$/.test(empId)||pin.length<6)return say('Enter a name, a valid ID and a 6-digit PIN');
   const c=await A.createUserWithEmailAndPassword(auth2,empId.toLowerCase()+DOMAIN,pin);
   await F.setDoc(F.doc(db,'employees',c.user.uid),{name,empId,role:$('erole').value,active:true});
-  await A.signOut(auth2);$('ename').value=$('eid').value=$('epin').value='';say('Employee jud gaya');await loadEmp();
+  await A.signOut(auth2);$('ename').value=$('eid').value=$('epin').value='';say('Employee added');await loadEmp();
 });
 run('change',async()=>{
   const u=auth.currentUser;
   await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,$('old').value));
-  await A.updatePassword(u,$('new').value);$('old').value=$('new').value='';say('Password badal gaya');
+  await A.updatePassword(u,$('new').value);$('old').value=$('new').value='';say('Password changed');
 });
 for(const t of ['A','E','P','M'])$('tab'+t).onclick=()=>{for(const x of ['A','E','P','M']){$('p'+x).hidden=x!==t;$('tab'+x).className=x===t?'':'alt'}if(t==='E')loadEmp().catch(e=>say(e.code));if(t==='M')loadAdmins().catch(e=>say(e.code))};
 </script>
