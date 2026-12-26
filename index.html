@@ -85,6 +85,7 @@ article img{float:left!important;margin:0 12px 0 0!important;height:130px;object
   <video id="video" autoplay playsinline muted hidden></video>
   <img id="preview" class="shot" alt="Your selfie" hidden>
   <button id="cam">Open Live Camera</button>
+  <button id="flip" class="alt" hidden>🔄 Switch Camera (Front / Back)</button>
   <button id="snap" class="green" hidden>Take Photo</button>
   <p id="gpsRow" hidden>📍 <span id="gps"></span> <span class="badge" id="bG">GPS</span></p>
 </section>
@@ -203,10 +204,16 @@ function locate(){
   const fail=e=>{badge('bG',false,'Not Captured');$('gps').textContent=e.code===1?'Location permission is off. Allow it in Chrome.':'Location not found. Turn on GPS and tap Take Photo again.'};
   navigator.geolocation.getCurrentPosition(got,()=>navigator.geolocation.getCurrentPosition(got,fail,{timeout:20000}),{enableHighAccuracy:true,timeout:20000});
 }
+let facing='user';
+async function openCam(){
+  stream?.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});
+  $('video').srcObject=stream;
+}
+run('flip',async()=>{facing=facing==='user'?'environment':'user';await openCam()});
 run('cam',async()=>{
   photo=null;$('preview').hidden=true;badge('bP',false,'Not Captured');
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
-  $('video').srcObject=stream;$('video').hidden=$('snap').hidden=false;$('ph').hidden=$('cam').hidden=true;
+  await openCam();$('video').hidden=$('snap').hidden=$('flip').hidden=false;$('ph').hidden=$('cam').hidden=true;
   locate();
 });
 const setType=t=>{$('type').value=t;$('tIn').className=t==='Check-In'?'green':'alt';$('tOut').className=t==='Check-Out'?'red':'alt';$('submit').textContent=`✓ Submit ${t} Attendance`};
@@ -219,7 +226,7 @@ run('snap',async()=>{
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-46,c.width,46);g.fillStyle='#fff';g.font='15px sans-serif';
   g.fillText(new Date().toLocaleString('en-IN'),8,c.height-27);g.fillText(`GPS ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`,8,c.height-8);
   photo=c.toDataURL('image/jpeg',.7);if(photo.length>190000)photo=c.toDataURL('image/jpeg',.5);$('preview').src=photo;$('preview').hidden=false;
-  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=true;$('cam').hidden=false;$('cam').textContent='Retake Photo';badge('bP',true,'Captured');
+  stream.getTracks().forEach(t=>t.stop());v.hidden=$('snap').hidden=$('flip').hidden=true;$('cam').hidden=false;$('cam').textContent='Retake Photo';badge('bP',true,'Captured');
 });
 run('submit',async()=>{
   if(!photo||!pos)return say('Take a photo with location first');
