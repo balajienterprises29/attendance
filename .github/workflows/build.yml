@@ -14,6 +14,12 @@ jobs:
           npm install
           mkdir -p www && cp index.html www/
           echo '{"appId":"com.balaji.attendance","appName":"Balaji Attendance","webDir":"www","android":{"useLegacyBridge":true}}' > capacitor.config.json
+          # put Firebase inside the app so it opens faster
+          G=https://www.gstatic.com/firebasejs/10.12.2
+          mkdir -p www/fb
+          for n in app auth firestore; do curl -fsSL $G/firebase-$n.js -o www/fb/firebase-$n.js; done
+          sed -i "s#$G/#./#g" www/fb/*.js
+          sed -i "s#$G/#./fb/#g" www/index.html
           npx cap add android
           M=android/app/src/main/AndroidManifest.xml
           for p in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION FOREGROUND_SERVICE FOREGROUND_SERVICE_LOCATION POST_NOTIFICATIONS; do
@@ -22,6 +28,8 @@ jobs:
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for d in $R/mipmap-*; do cp icon-512.png $d/ic_launcher.png; cp icon-512.png $d/ic_launcher_round.png; done
+          # keep text the same size as the design, whatever the phone font setting is
+          printf '%s\n' 'package com.balaji.attendance;' 'import android.os.Bundle;' 'import com.getcapacitor.BridgeActivity;' 'public class MainActivity extends BridgeActivity {' '  @Override public void onCreate(Bundle b) { super.onCreate(b); getBridge().getWebView().getSettings().setTextZoom(100); }' '}' > android/app/src/main/java/com/balaji/attendance/MainActivity.java
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
