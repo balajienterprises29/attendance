@@ -1,0 +1,29 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - name: Build
+        run: |
+          npm install
+          mkdir -p www && cp index.html www/
+          echo '{"appId":"com.balaji.attendance","appName":"Balaji Attendance","webDir":"www","android":{"useLegacyBridge":true}}' > capacitor.config.json
+          npx cap add android
+          M=android/app/src/main/AndroidManifest.xml
+          for p in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION FOREGROUND_SERVICE FOREGROUND_SERVICE_LOCATION POST_NOTIFICATIONS; do
+            sed -i "s#</manifest>#<uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
+          done
+          R=android/app/src/main/res
+          rm -rf $R/mipmap-anydpi-v26
+          for d in $R/mipmap-*; do for f in ic_launcher ic_launcher_round; do convert icon-512.png -resize 192x192 $d/$f.png; done; done
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BalajiAttendance-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
