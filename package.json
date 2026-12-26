@@ -1,0 +1,13 @@
+{
+ "name": "balaji-attendance",
+ "version": "1.0.0",
+ "private": true,
+ "dependencies": {
+  "@capacitor/core": "8.7.1",
+  "@capacitor/cli": "8.7.1",
+  "@capacitor/android": "8.7.1",
+  "@capacitor/filesystem": "8.1.6",
+  "@capacitor/share": "8.0.3",
+  "@capacitor-community/background-geolocation": "1.3.2"
+ }
+}
