@@ -64,13 +64,59 @@ section.np:has(#tabA) em{display:block;font-style:normal;font-size:20px}
 .live{display:flex;gap:12px;align-items:center;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:18px;padding:12px 16px;margin-bottom:14px}
 .live i{width:12px;height:12px;border-radius:50%;background:#10b981;animation:p 1.5s infinite}.live small{display:block}
 @keyframes p{50%{box-shadow:0 0 0 8px #10b98133}}
-#splash{position:fixed;inset:0;z-index:30;background:#061a45;display:grid;place-content:center;text-align:center;color:#fff;animation:f .4s 1.4s forwards}
+#splash{position:fixed;inset:0;z-index:30;background:#061a45;display:grid;place-content:center;text-align:center;color:#fff;animation:f .2s .5s forwards}
 #splash img{width:130px;margin:auto}
 @keyframes f{to{opacity:0;visibility:hidden}}
 .ph2{position:relative;float:left;margin:0 12px 0 0;width:104px}.ph2 img{width:104px!important;margin:0!important;display:block}
 .ph2 span{position:absolute;left:0;right:0;bottom:0;background:#061a45cc;color:#fff;font-size:12px;text-align:center;border-radius:0 0 12px 12px;padding:2px}
 .ph2 button{position:absolute;top:4px;right:4px;width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:#ff7a00;border:2px solid #fff}
 #report a{font-weight:700}
+header{padding:7px 12px;gap:8px;border:0;background:linear-gradient(112deg,#061a45 0,#0a3a8c 64%,#ffc21a 64.3%,#ff8a00 100%);box-shadow:0 3px 12px #061a4540}
+header .logo{width:34px;height:34px;border-radius:9px}header b{font-size:15px}header small{font-size:11px;color:#cbd5e1}header div{line-height:1.2}
+header button{font-size:12px;padding:6px 12px;margin:0;border:0;border-radius:99px;background:#061a45}
+section.np:has(#tabA){padding:3px 6px;border-radius:16px 16px 0 0}
+section.np:has(#tabA) button{font-size:10px;padding:3px 0;border-radius:10px;line-height:1.3}
+section.np:has(#tabA) em{font-size:15px}#admin{padding-bottom:58px}
+article .row button{font-size:13px;padding:9px 2px;white-space:nowrap}
+.ph2 button{width:30px;height:30px;top:5px;right:5px;display:grid;place-items:center;background:#061a45;border:2px solid #ffc21a;box-shadow:0 2px 8px #0008}
+.ph2 button svg{width:17px;height:17px;pointer-events:none}
+.ph2 button::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#22c55e;border:1.5px solid #fff}
+.vb button{font-size:14px;padding:8px}.vs{touch-action:pan-x pan-y}
+header{position:sticky;overflow:hidden;padding:11px 12px;background:
+repeating-linear-gradient(0deg,transparent 0 21px,#ffffff0d 21px 22px),
+linear-gradient(115deg,transparent 0 63%,#ffffff55 63.5%,#f6c453 64%,#e9a23b 80%,#d9772f 100%),
+linear-gradient(100deg,#081f47,#0f3f75 45%,#1d5f9e 70%)}
+header::after{content:"";position:absolute;top:-10px;bottom:-10px;left:59%;width:14px;background:#ffffff22;transform:skewX(-24deg);pointer-events:none}
+header>*{position:relative;z-index:1}
+header .logo{width:42px;height:42px;border-radius:11px;border:1px solid #4a7fc0;box-shadow:0 4px 10px #0006}
+header b{font-size:16px;text-shadow:0 2px 4px #0006}header small{font-size:11.5px;color:#c7d7ee}
+header button{font-size:13px;padding:8px 18px;background:linear-gradient(#1b4272,#0a2147);border:1px solid #3b6399;box-shadow:0 4px 10px #0005}
+section.np:has(#tabA){left:8px;right:8px;bottom:6px;padding:4px;border-radius:22px;background:#fdfdfef5;border:1px solid #d5dbe5;box-shadow:0 6px 22px #0b1f4d33}
+section.np:has(#tabA) button{position:relative;font-size:10.5px;padding:4px 0;border-radius:17px;border:1.5px solid transparent;background:linear-gradient(135deg,#0f4a7d,#1e5a9e);border-color:#4280c0;color:#fff;box-shadow:0 4px 10px #0f4a7d55}
+section.np:has(#tabA) button::after{content:"";position:absolute;left:32%;right:32%;bottom:-2px;height:3px;border-radius:3px;background:#ffc45c;box-shadow:0 0 8px #ffc45c}
+section.np:has(#tabA) button.alt{background:none;border-color:transparent;color:#263445;box-shadow:none}
+section.np:has(#tabA) button.alt::after{display:none}
+.ni{display:block;margin:0 auto 1px;pointer-events:none}.ic{vertical-align:-2px}
+article{border:1px solid #e2e8f0}article small{color:#475569}
+.ph2 img{height:136px!important;border-radius:12px}.ph2 span{background:#0f2347cc;padding:5px}
+article a u{color:#1d4ed8;font-weight:500}article a{text-decoration:none}
+.st{clear:both;padding-top:8px}.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#fef0c7;color:#a16207}
+.pill.Approved{background:#d1fae5;color:#047857}.pill.Rejected{background:#ffe4e6;color:#be123c}.pill.Flagged{background:#ffedd5;color:#c2410c}
+article .row button{border-radius:10px;font-size:13.5px;padding:10px 2px;box-shadow:0 3px 8px #0b1f4d26}
+article .row button.green{background:linear-gradient(#1fbf8a,#0f9d70);border-color:#0d8a62}
+article .row button.red{background:linear-gradient(#ef5050,#dc2f37);border-color:#c8282f}
+article .row button.alt{background:linear-gradient(#fff,#f1f5f9);border:1.5px solid #c3ccd8;color:#263445}
+article .row i{color:#e08216;font-style:normal}
+header{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%202390%20384%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%3E%3Cstop%20stop-color%3D%22%230a2249%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23103d74%22/%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%231f6aa5%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22o%22%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23f8cc5c%22/%3E%3Cstop%20offset%3D%22.8%22%20stop-color%3D%22%23eaa940%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d5752e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%22url%28%23b%29%22%20d%3D%22M0%200h2390v384H0z%22/%3E%3Cpath%20fill%3D%22url%28%23o%29%22%20d%3D%22M1620%200h770v384H1465z%22/%3E%3Cpath%20d%3D%22M1380%200%201240%20384M1480%200%201340%20384%22%20stroke%3D%22%238fd0ff%22%20stroke-opacity%3D%22.25%22%20stroke-width%3D%2240%22/%3E%3Cpath%20d%3D%22M1615%200%201462%20384M1750%200%201600%20384%22%20stroke%3D%22%23fff2b8%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%2212%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%237fc4ff%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M1180%200l70%2070h320M1300%20110h260l60%2060h330M0%20260h120l90%2090h240M480%20270l110%20114M1180%20384l90-90h180%22/%3E%3C/g%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.25%22%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M1650%20105h170l55-55h200M1600%20290h200l60-60h170M2100%200l60%2060h230%22/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%;padding:10px 12px;gap:10px}header::after{display:none}
+header .logo{width:44px;height:44px;padding:2px;background:#12386a;border:1.5px solid #4a7fc0}
+.ph2,.ph2 img{width:112px!important}.ph2 img{height:142px!important;background:#7c93ad}
+article small:has(.ln){display:block}article a{clear:none}.ln{display:flex;gap:6px;align-items:flex-start;line-height:1.9;margin-top:2px}.ln .ic{flex:none;margin-top:6px}.ln.sf{color:#1e293b;font-size:13.5px}
+.bi{vertical-align:-2px;margin-right:2px;pointer-events:none}article a{display:block;margin-top:2px}
+article .row button{padding:11px 2px;font-size:14px}
+.pill{background:#fdf0c8}
+section.np:has(#tabA) .ni{width:24px;height:24px}
+button{touch-action:manipulation;transition:transform .08s,filter .08s}button:active{transform:scale(.96);filter:brightness(.9)}button:disabled{opacity:.6}
+article{content-visibility:auto;contain-intrinsic-size:auto 280px}
 </style>
 </head>
 <body>
@@ -125,7 +171,7 @@ section.np:has(#tabA) em{display:block;font-style:normal;font-size:20px}
 <div id="admin" hidden>
 <section class="hero np"><h2>Admin Control Panel</h2><p>Review selfies and GPS locations, and approve attendance</p></section>
 <section class="np">
-  <div class="row"><button id="tabA"><em>📋</em>Attendance</button><button id="tabE" class="alt"><em>👥</em>Employees</button><button id="tabP" class="alt"><em>🔑</em>Password</button><button id="tabM" class="alt" hidden><em>🛡️</em>Admins</button></div>
+  <div class="row"><button id="tabA"><em><svg class="ni" width="25" height="25" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="41" rx="4" fill="#b98350" stroke="#8a5a2b" stroke-width="2"/><path d="M11 12h26v24l-7 7H11z" fill="#f8fafc"/><path d="M37 36h-7v7z" fill="#cbd5e1"/><path d="M16 19h16M16 24h16M16 29h16M16 34h10" stroke="#8d99a8" stroke-width="2"/><rect x="15" y="7" width="18" height="8" rx="2" fill="#a7b1bf"/><circle cx="24" cy="6" r="4" fill="#a7b1bf"/><circle cx="24" cy="6" r="1.5" fill="#475569"/></svg></em>Attendance</button><button id="tabE" class="alt"><em><svg class="ni" width="24" height="24" viewBox="0 0 48 48"><circle cx="31" cy="15" r="8" fill="#3b82f6"/><path d="M19 39v-4c0-13 27-13 27 0v4z" fill="#3b82f6"/><circle cx="17" cy="18" r="8" fill="#263445" stroke="#fff" stroke-width="2"/><path d="M3 43v-4c0-14 28-14 28 0v4z" fill="#263445" stroke="#fff" stroke-width="2"/></svg></em>Employees</button><button id="tabP" class="alt"><em><svg class="ni" width="25" height="25" viewBox="0 0 48 48"><defs><linearGradient id="kg" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#ffe27a"/><stop offset="1" stop-color="#d99a1b"/></linearGradient></defs><path fill="url(#kg)" stroke="#a8740f" stroke-width="1.5" d="M22 19 4 37v8h8l2-2v-4h5v-5h5l4-4a12.5 12.5 0 1 0-6-11zM34 9a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" fill-rule="evenodd"/></svg></em>Password</button><button id="tabM" class="alt" hidden><em><svg class="ni" width="25" height="25" viewBox="0 0 48 48"><path d="M24 2q9 6 19 6v15c0 12-8 19-19 24C13 42 5 35 5 23V8q10 0 19-6z" fill="#dfe6ee" stroke="#8494a8" stroke-width="1.5"/><path d="M24 8q7 4 13 5v10c0 9-5 14-13 18-8-4-13-9-13-18V13q6-1 13-5z" fill="#8db4d8"/><path d="M24 8q7 4 13 5v10c0 9-5 14-13 18z" fill="#5f8cb8"/><path d="m16 24 6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></em>Admins</button></div>
 </section>
 <div id="pA">
   <div class="stats"><div>TOTAL ENTRIES<b id="sT">0</b></div><div class="g">APPROVED<b id="sA">0</b></div><div class="bl">PENDING REVIEW<b id="sP">0</b></div><div class="r">FLAGGED / ISSUES<b id="sF">0</b></div></div>
@@ -165,9 +211,7 @@ section.np:has(#tabA) em{display:block;font-style:normal;font-size:20px}
 <div id="viewer" hidden><div class="vb"><button id="zout">−</button><button id="zin">+</button><button id="zx" class="red">✕ Close</button></div><div class="vs"><img id="big" alt="Employee photo"></div></div>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-const {initializeApp}=await import(V+'app.js');
-const A=await import(V+'auth.js');
-const F=await import(V+'firestore.js');
+const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js')));
 
 const config={apiKey:"AIzaSyA_C4zB7HotZHycgAb4nvuORm770fDhd20",authDomain:"balaji-attendance.firebaseapp.com",projectId:"balaji-attendance",storageBucket:"balaji-attendance.firebasestorage.app",messagingSenderId:"499712530990",appId:"1:499712530990:web:ef2ef1d2c572ddb9521dbf"};
 const app=initializeApp(config), auth=A.getAuth(app), db=F.getFirestore(app);
@@ -207,22 +251,21 @@ A.onAuthStateChanged(auth,async u=>{
   $('login').hidden=!!u;$('out').hidden=!u;
   if(!u)return;
   if(!u.email.endsWith(DOMAIN)){adminStart(u).catch(e=>say('Admin access denied: '+e.code));return}
+  const k='emp_'+u.uid;
+  const open=d=>{me={uid:u.uid,...d};$('emp').hidden=false;$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`};
+  try{const c=JSON.parse(localStorage.getItem(k));if(c)open(c)}catch(e){}
   const s=await F.getDoc(F.doc(db,'employees',u.uid));
-  if(!s.exists()||!s.data().active){say('Account disabled. Contact your admin.');return}
-  me={uid:u.uid,...s.data()};
-  $('emp').hidden=false;loadToday().catch(e=>say(e.code));$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`;
+  if(!s.exists()||!s.data().active){try{localStorage.removeItem(k)}catch(e){}$('emp').hidden=true;await stopTracking();say('Account disabled. Contact your admin.');return}
+  try{localStorage.setItem(k,JSON.stringify(s.data()))}catch(e){}
+  open(s.data());loadToday().catch(e=>say(e.code));
 });
 async function loadToday(){
-  const h=[];
-  for(const t of ['Check-In','Check-Out']){
-    const d=await F.getDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${t}`)),r=d.exists()?d.data():null;
-    const c=!r?'':r.status==='Approved'?'ok':r.status==='Rejected'?'no':'';
-    h.push(`<div class="t"><div class="th"><b>${t}</b><span>${r&&r.at?r.at.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'--:--'}</span><span class="badge ${c}">${r?esc(r.status):'Not marked'}</span></div>${r&&r.status==='Rejected'?`<small class="why">Reason: ${esc(r.reason)||'Not given'}</small><button class="red" data-again="${t}">Submit ${t} again</button>`:''}</div>`);
-  }
-  $('today').innerHTML=h.join('');
-  const get=async t=>await F.getDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${t}`));
-  const i=await get('Check-In'),o=await get('Check-Out');
-  if(i.exists()&&!o.exists())await startTracking(i.data().at?.toDate().getTime());
+  const types=['Check-In','Check-Out'];
+  const docs=await Promise.all(types.map(t=>F.getDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${t}`))));
+  $('today').innerHTML=types.map((t,n)=>{
+    const r=docs[n].exists()?docs[n].data():null,c=r?.status==='Approved'?'ok':r?.status==='Rejected'?'no':'';
+    return `<div class="t"><div class="th"><b>${t}</b><span>${r&&r.at?r.at.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'--:--'}</span><span class="badge ${c}">${r?esc(r.status):'Not marked'}</span></div>${r?.status==='Rejected'?`<small class="why">Reason: ${esc(r.reason)||'Not given'}</small><button class="red" data-again="${t}">Submit ${t} again</button>`:''}</div>`}).join('');
+  if(docs[0].exists()&&!docs[1].exists())await startTracking(docs[0].data().at?.toDate().getTime());
 }
 $('today').onclick=e=>{const t=e.target.dataset.again;if(!t)return;$(t==='Check-In'?'tIn':'tOut').click();$('video').closest('section').scrollIntoView({behavior:'smooth'});say('Take a new photo and submit again')};
 const Cap=window.Capacitor,native=!!Cap?.isNativePlatform?.();
@@ -276,7 +319,7 @@ function locate(){
   pos=null;$('gpsRow').hidden=false;badge('bG',false,'Searching');$('gps').textContent='Getting location...';
   const got=p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};$('gps').textContent=`Location captured (±${pos.acc} m)`;badge('bG',true,'Captured')};
   const fail=e=>{badge('bG',false,'Not Captured');$('gps').textContent=e.code===1?'Location permission is off. Allow it in Chrome.':'Location not found. Turn on GPS and tap Take Photo again.'};
-  navigator.geolocation.getCurrentPosition(got,()=>navigator.geolocation.getCurrentPosition(got,fail,{timeout:20000}),{enableHighAccuracy:true,timeout:20000});
+  navigator.geolocation.getCurrentPosition(got,()=>navigator.geolocation.getCurrentPosition(got,fail,{timeout:20000}),{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 }
 let facing='user';
 async function openCam(){
@@ -304,6 +347,7 @@ run('snap',async()=>{
 });
 run('submit',async()=>{
   if(!photo||!pos)return say('Take a photo with location first');
+  say('Submitting…');
   if(Date.now()-pos.t>300000)return say('Photo expired, please retake it');
   const type=$('type').value;
   try{await F.setDoc(F.doc(db,'attendance',`${me.uid}_${day(new Date())}_${type}`),{uid:me.uid,empId:me.empId,name:me.name,role:me.role,type,shift:$('shift').value,checks:[...document.querySelectorAll('.chk:checked')].map(x=>x.value).join(', '),lat:pos.lat,lng:pos.lng,acc:pos.acc,photo,remarks:$('remarks').value,status:'Pending',at:F.serverTimestamp()})}
@@ -321,7 +365,7 @@ function show(){
   $('sT').textContent=rows.length;$('sA').textContent=n('Approved');$('sP').textContent=n('Pending');$('sF').textContent=n('Flagged');
   const list=rows.filter(r=>!$('status').value||r.status===$('status').value);
   $('count').textContent=`${$('from').value} to ${$('to').value}: ${list.length} record(s)`;
-  $('feed').innerHTML=list.map(r=>`<article><div class="ph2"><img src="${esc(r.photo)}" alt="selfie"><button data-live="${esc(r.uid)}" data-day="${day(r.at.toDate())}" data-name="${esc(r.name)}" aria-label="Live location">📍</button><span>${esc(r.name)}</span></div><b>${esc(r.name)}</b> <small>${esc(r.empId)}</small><br><span class="badge ${r.type==='Check-In'?'ok':''}">${esc(r.type)}</span> <b>${r.at.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.at.toDate().toLocaleDateString('en-IN')} · ${esc(r.shift)}<br>Safety: ${esc(r.checks)||'None'} ${esc(r.remarks)}</small><br><a target="_blank" href="https://maps.google.com/?q=${Number(r.lat)},${Number(r.lng)}">📍 View location</a> <small>(±${Number(r.acc)} m)</small><br>Status: <b>${esc(r.status)}</b>${r.status==='Rejected'?`<div class="why">Reason: ${esc(r.reason)||'Not given'}</div>`:''}<div class="row np">${[['Approved','green','✓ Approve'],['Flagged','alt','⚑ Flag'],['Rejected','red','✕ Reject']].map(([v,c,t])=>`<button class="${c}" data-id="${esc(r.id)}" data-s="${v}">${t}</button>`).join('')}</div><div class="rj np" hidden><input maxlength="150" placeholder="Why are you rejecting this?"><button class="red" data-id="${esc(r.id)}" data-s="Rejected" data-ok="1">Confirm Reject</button></div></article>`).join('')||'<p>No records found.</p>';
+  $('feed').innerHTML=list.map(r=>`<article><div class="ph2"><img src="${esc(r.photo)}" alt="selfie"><button data-live="${esc(r.uid)}" data-day="${day(r.at.toDate())}" data-name="${esc(r.name)}" aria-label="Live location"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc21a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="#ffc21a"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><span>${esc(r.name)}</span></div><b>${esc(r.name)}</b> <small>${esc(r.empId)}</small><br><span class="badge ${r.type==='Check-In'?'ok':''}">${esc(r.type)}</span> <b>${r.at.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b><br><small><div class="ln"><svg class="ic" width="13" height="13" viewBox="0 0 48 46"><g fill="#475569"><path d="M5 8q0-3 3-3h3V2h5v3h16V2h5v3h3q3 0 3 3v7H5z"/><path fill="none" stroke="#475569" stroke-width="4" d="M7 14h34v28H7z"/><path d="M13 21h6v6h-6zM22 21h6v6h-6zM31 21h6v6h-6zM13 31h6v6h-6zM22 31h6v6h-6z"/></g></svg><span>${r.at.toDate().toLocaleDateString('en-IN')} · ${esc(r.shift)}</span></div><div class="ln sf"><svg class="ic" width="17" height="13" viewBox="0 0 50 36"><g fill="#3f4d63"><path d="M9 25C9 15 13 10 18 8V19h3V5q0-2 2-2h4q2 0 2 2V19h3V8c6 2 9 8 9 17z"/><path d="M3 27q22-5 44 0 3 1 2 4l-1 2q-23-5-46 0l-1-3q0-2 2-3z"/></g></svg><span>Safety: ${esc(r.checks)||'None'} ${esc(r.remarks)}</span></div></small><a target="_blank" href="https://maps.google.com/?q=${Number(r.lat)},${Number(r.lng)}">📍 <u>View location (±${Number(r.acc)} m)</u></a><div class="st">Status: <span class="pill ${esc(r.status)}">● ${esc(r.status)}</span></div>${r.status==='Rejected'?`<div class="why">Reason: ${esc(r.reason)||'Not given'}</div>`:''}<div class="row np">${[['Approved','green','<svg class="bi" width="14" height="14" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Approve'],['Flagged','alt','<svg class="bi" width="15" height="15" viewBox="0 0 24 24"><path d="M5 3v19" stroke="#c96a0c" stroke-width="3" stroke-linecap="round"/><path d="M6 4c5-3 8 3 15 0v11c-7 3-10-3-15 0z" fill="#e58a1f"/></svg> Flag'],['Rejected','red','<svg class="bi" width="14" height="14" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Reject']].map(([v,c,t])=>`<button class="${c}" data-id="${esc(r.id)}" data-s="${v}">${t}</button>`).join('')}</div><div class="rj np" hidden><input maxlength="150" placeholder="Why are you rejecting this?"><button class="red" data-id="${esc(r.id)}" data-s="Rejected" data-ok="1">Confirm Reject</button></div></article>`).join('')||'<p>No records found.</p>';
 }
 $('feed').onclick=async e=>{
   if(e.target.tagName==='IMG')return openPhoto(e.target.src);
@@ -331,12 +375,20 @@ $('feed').onclick=async e=>{
   if(s==='Rejected'&&!ok){box.hidden=false;box.firstChild.focus();return}
   const reason=s==='Rejected'?box.firstChild.value.trim():'';
   if(s==='Rejected'&&!reason)return say('Please write a reason');
-  try{await F.updateDoc(F.doc(db,'attendance',id),{status:s,reason});Object.assign(rows.find(r=>r.id===id),{status:s,reason});show()}catch(x){say(x.code)}
+  const row=rows.find(r=>r.id===id),old={status:row.status,reason:row.reason};Object.assign(row,{status:s,reason});show();
+  try{await F.updateDoc(F.doc(db,'attendance',id),{status:s,reason})}catch(x){Object.assign(row,old);show();say('Not saved: '+x.code)}
 };
 let zoom=1;
 const setZoom=z=>{zoom=Math.min(4,Math.max(1,z));$('big').style.width=zoom*100+'%'};
 function openPhoto(src){$('big').src=src;setZoom(1);$('viewer').hidden=false}
 $('zin').onclick=()=>setZoom(zoom+.5);$('zout').onclick=()=>setZoom(zoom-.5);$('zx').onclick=()=>$('viewer').hidden=true;
+const vs=document.querySelector('.vs');let pinch=0,z0=1;
+const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+vs.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=gap(e.touches);z0=zoom}},{passive:true});
+vs.addEventListener('touchmove',e=>{if(e.touches.length!==2||!pinch)return;e.preventDefault();
+  const r=vs.getBoundingClientRect(),x=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,y=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top,old=zoom;
+  setZoom(z0*gap(e.touches)/pinch);vs.scrollLeft=(vs.scrollLeft+x)*zoom/old-x;vs.scrollTop=(vs.scrollTop+y)*zoom/old-y;},{passive:false});
+vs.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=0});
 $('big').onclick=()=>setZoom(zoom>=4?1:zoom+1);
 run('load',async()=>{const open=$('feed').hidden;if(open)await loadFeed();$('feed').hidden=!open;$('load').textContent=open?'Hide Attendance':'Show Attendance'});
 let view=new Date(),start=null;
