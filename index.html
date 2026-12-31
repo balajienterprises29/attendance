@@ -64,9 +64,10 @@ section.np:has(#tabA) em{display:block;font-style:normal;font-size:20px}
 .live{display:flex;gap:12px;align-items:center;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:18px;padding:12px 16px;margin-bottom:14px}
 .live i{width:12px;height:12px;border-radius:50%;background:#10b981;animation:p 1.5s infinite}.live small{display:block}
 @keyframes p{50%{box-shadow:0 0 0 8px #10b98133}}
-#splash{position:fixed;inset:0;z-index:30;background:#061a45;display:grid;place-content:center;text-align:center;color:#fff;animation:f .2s .5s forwards}
+#splash{position:fixed;inset:0;z-index:30;background:#061a45;display:grid;place-content:center;text-align:center;color:#fff;animation:f .2s 10s forwards}
 #splash img{width:130px;margin:auto}
 @keyframes f{to{opacity:0;visibility:hidden}}
+#splash.done{animation:none;display:none}
 .ph2{position:relative;float:left;margin:0 12px 0 0;width:104px}.ph2 img{width:104px!important;margin:0!important;display:block}
 .ph2 span{position:absolute;left:0;right:0;bottom:0;background:#061a45cc;color:#fff;font-size:12px;text-align:center;border-radius:0 0 12px 12px;padding:2px}
 .ph2 button{position:absolute;top:4px;right:4px;width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:#ff7a00;border:2px solid #fff}
@@ -225,12 +226,14 @@ const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js')));
 
 const config={apiKey:"AIzaSyA_C4zB7HotZHycgAb4nvuORm770fDhd20",authDomain:"balaji-attendance.firebaseapp.com",projectId:"balaji-attendance",storageBucket:"balaji-attendance.firebasestorage.app",messagingSenderId:"499712530990",appId:"1:499712530990:web:ef2ef1d2c572ddb9521dbf"};
-const app=initializeApp(config), auth=A.getAuth(app), db=F.getFirestore(app);
+const app=initializeApp(config), auth=A.initializeAuth(app,{persistence:[A.indexedDBLocalPersistence,A.browserLocalPersistence]}), db=F.getFirestore(app);
 const auth2=A.initializeAuth(initializeApp(config,'second'),{persistence:A.inMemoryPersistence});
 const DOMAIN='@balaji-attendance.app';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=d=>d.toLocaleDateString('en-CA');
+const ready=()=>{$('splash').classList.add('done')};
+const page=()=>{$('login').hidden=true;$('in').textContent='Login';ready()};
 const say=(t,ok)=>{$('msg').className=ok?'ok':'';$('msg').textContent=t;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,5000)};
 const run=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;try{await fn()}catch(e){say('Failed: '+(e.code||e.message))}b.disabled=false};
 let me,pos,photo,stream,rows=[];
@@ -238,19 +241,20 @@ let me,pos,photo,stream,rows=[];
 let asAdmin=false;
 const mode=a=>{asAdmin=a;$('adm').hidden=!a;$('mA').className=a?'':'alt';$('mE').className=a?'alt':'';$('user').placeholder=a?'Admin Gmail':'Employee ID (BE-101)'};
 $('mE').onclick=()=>mode(false);$('mA').onclick=()=>mode(true);
-run('in',async()=>{const u=$('user').value.trim();if(asAdmin!==u.includes('@'))return say(asAdmin?'Enter the admin Gmail':'Enter your Employee ID');await A.signInWithEmailAndPassword(auth,asAdmin?u:u.toLowerCase()+DOMAIN,$('pass').value)});
+run('in',async()=>{const u=$('user').value.trim();if(asAdmin!==u.includes('@'))return say(asAdmin?'Enter the admin Gmail':'Enter your Employee ID');$('in').textContent='Logging in…';
+  try{await A.signInWithEmailAndPassword(auth,asAdmin?u:u.toLowerCase()+DOMAIN,$('pass').value)}catch(e){$('in').textContent='Login';throw e}});
 run('reg',async()=>{const u=$('user').value.trim();if(!u.includes('@')||$('pass').value.length<6)return say('Enter your Gmail and a new password (6+ characters), then tap this button');await A.createUserWithEmailAndPassword(auth,u,$('pass').value)});
 async function adminStart(u){
   let seen=false;try{seen=localStorage.getItem('adm')===u.uid}catch(e){}
-  if(seen){$('admin').hidden=false;$('from').value=$('to').value=day(new Date());label()}
+  if(seen){$('admin').hidden=false;$('from').value=$('to').value=day(new Date());label();page()}
   let owner=true;
   try{await F.getDocs(F.collection(db,'admins'))}catch(e){owner=false}
   if(!owner){
     const ref=F.doc(db,'admins',u.uid),s=await F.getDoc(ref);
     if(!s.exists())await F.setDoc(ref,{email:u.email,approved:false});
-    if(!s.data()?.approved)return say('Request sent. Open the app again after the owner approves it.');
+    if(!s.data()?.approved){$('login').hidden=false;$('in').textContent='Login';ready();return say('Request sent. Open the app again after the owner approves it.')};
   }
-  try{localStorage.setItem('adm',u.uid)}catch(e){}$('admin').hidden=false;$('tabM').hidden=!owner;$('from').value=$('to').value=day(new Date());label();await loadFeed();
+  try{localStorage.setItem('adm',u.uid)}catch(e){}$('admin').hidden=false;$('tabM').hidden=!owner;$('from').value=$('to').value=day(new Date());label();page();await loadFeed();
 }
 async function loadAdmins(){
   const s=await F.getDocs(F.collection(db,'admins'));
@@ -258,17 +262,18 @@ async function loadAdmins(){
 }
 $('pM').onclick=async e=>{const {u,a}=e.target.dataset;if(!u)return;try{await F.updateDoc(F.doc(db,'admins',u),{approved:a==='1'});await loadAdmins()}catch(x){say(x.code)}};
 run('forgot',async()=>{const u=$('user').value.trim();if(!u.includes('@'))return say('Enter the admin Gmail first');await A.sendPasswordResetEmail(auth,u);say('Check your Gmail (and spam folder)')});
-run('out',async()=>{await stopTracking();await A.signOut(auth);location.reload()});
+run('out',async()=>{await stopTracking();$('emp').hidden=$('admin').hidden=true;$('splash').classList.remove('done');await A.signOut(auth);location.reload()});
 
 A.onAuthStateChanged(auth,async u=>{
-  $('login').hidden=!!u;$('out').hidden=!u;
+  $('out').hidden=!u;
+  if(!u){$('emp').hidden=$('admin').hidden=true;$('login').hidden=false;ready()}
   if(!u)return;
-  if(!u.email.endsWith(DOMAIN)){adminStart(u).catch(e=>say('Admin access denied: '+e.code));return}
+  if(!u.email.endsWith(DOMAIN)){adminStart(u).catch(e=>{$('login').hidden=false;$('in').textContent='Login';ready();say('Admin access denied: '+e.code)});return}
   const k='emp_'+u.uid;
-  const open=d=>{me={uid:u.uid,...d};$('emp').hidden=false;$('safety').hidden=!needsSafety(me.role);$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`};
+  const open=d=>{me={uid:u.uid,...d};$('emp').hidden=false;$('safety').hidden=!needsSafety(me.role);page();$('hello').textContent=`${me.name} (${me.empId}), ${me.role}`};
   try{const c=JSON.parse(localStorage.getItem(k));if(c)open(c)}catch(e){}
   const s=await F.getDoc(F.doc(db,'employees',u.uid));
-  if(!s.exists()||!s.data().active){try{localStorage.removeItem(k)}catch(e){}$('emp').hidden=true;await stopTracking();say('Account disabled. Contact your admin.');return}
+  if(!s.exists()||!s.data().active){try{localStorage.removeItem(k)}catch(e){}$('emp').hidden=true;await stopTracking();$('login').hidden=false;$('in').textContent='Login';ready();say('Account disabled. Contact your admin.');return}
   try{localStorage.setItem(k,JSON.stringify(s.data()))}catch(e){}
   open(s.data());loadToday().catch(e=>say(e.code));
 });
