@@ -30,8 +30,20 @@ jobs:
           for d in $R/mipmap-*; do cp icon-512.png $d/ic_launcher.png; cp icon-512.png $d/ic_launcher_round.png; done
           # keep text the same size as the design, whatever the phone font setting is
           printf '%s\n' 'package com.balaji.attendance;' 'import android.os.Bundle;' 'import com.getcapacitor.BridgeActivity;' 'public class MainActivity extends BridgeActivity {' '  @Override public void onCreate(Bundle b) { super.onCreate(b); getBridge().getWebView().getSettings().setTextZoom(100); }' '}' > android/app/src/main/java/com/balaji/attendance/MainActivity.java
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          cd android && chmod +x gradlew && ./gradlew assembleRelease
+      - name: Sign APK with permanent key
+        env:
+          KEY_DATA: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY_DATA" ] || [ -z "$KEY_PASS" ]; then echo "::error::Signing secrets are missing"; exit 1; fi
+          echo "$KEY_DATA" | base64 -d > "$RUNNER_TEMP/key.p12"
+          TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $TOOLS/apksigner sign --ks "$RUNNER_TEMP/key.p12" --ks-type pkcs12 --ks-pass env:KEY_PASS --out BalajiAttendance.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
+          $TOOLS/apksigner verify BalajiAttendance.apk
+          rm "$RUNNER_TEMP/key.p12"
       - uses: actions/upload-artifact@v6
         with:
           name: BalajiAttendance-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: BalajiAttendance.apk
